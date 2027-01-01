@@ -3,51 +3,61 @@
 > **Submission for the Nebius x NVIDIA Global AI Hackathon — Best Apps & Agents Track**  
 > **Author**: [Om Laxmi Narayan Gupta](https://github.com/OmLNGupta)  
 > **Repository**: [https://github.com/OmLNGupta/Project-X.git](https://github.com/OmLNGupta/Project-X.git)  
+> **Live Demo**: [https://project-x-agent.vercel.app](https://project-x-agent.vercel.app) *(runs in Deterministic Fallback Mode unless live Nebius credentials are supplied)*  
 > **License**: MIT (2026)
 
 ---
 
 ## 🚀 Overview
 
-**Project X** is an autonomous cybersecurity, DevOps, and Site Reliability Engineering (SRE) agent designed to instantly triage runtime crashes, parse stack traces, retrieve verified migration documentation, and synthesize non-breaking unified git diff patches.
+**Project X** is an autonomous cybersecurity, DevOps, and Site Reliability Engineering (SRE) agent designed to triage runtime crashes, parse stack traces, retrieve official migration documentation via live web search, and generate unified git diff patches.
 
-Built on the **Nebius AI Token Factory** platform and powered by **NVIDIA Nemotron** state-of-the-art models, Project X demonstrates how asymmetric multi-tier cognitive routing delivers sub-second initial triage while cutting LLM compute costs by **~84.6%** compared to traditional monolithic 70B agent architectures.
+Architected for the **Nebius AI Token Factory** platform and **NVIDIA Nemotron** models (BYOK / OpenAI-compatible SDK), Project X demonstrates an asymmetric multi-tier cognitive routing pipeline that separates lightweight log parsing from heavier patch synthesis to improve responsiveness and optimize estimated LLM compute costs.
+
+---
+
+## 🔌 Execution Modes & API Integration Status
+
+To ensure full transparency for reviewers, recruiters, and developers, here is the current runtime status of each integration:
+
+| Integration | Status | Details |
+| :--- | :--- | :--- |
+| **Tavily AI Search API** (`TAVILY_API_KEY`) | **Live / Active** | Connected for real-time documentation and migration reference retrieval (includes curated fallback if omitted). |
+| **Built-in Fallback Engine** | **Default Public Demo Mode** | Because live Nebius billing verification was unavailable during the hackathon sprint, the deployed demo runs a deterministic streaming fallback engine whenever `NEBIUS_API_KEY` is absent or set to `"mock_dev_key"`. |
 
 ---
 
 ## 🌟 Key Highlights & Innovations
 
-1. **Multi-Tier Cognitive Routing (NVIDIA Nemotron Models)**:
-   - **Fast-Tier (`nvidia/nemotron-mini-4b-instruct`)**: Sub-400ms latency. Ingests raw stack traces, isolates AST failure frames, performs syntax verification, and formulates targeted search queries.
-   - **High-Tier (`nvidia/Llama-3.1-Nemotron-70B-Instruct`)**: Heavy cognitive synthesis. Triggered dynamically via threshold escalation to synthesize multi-file code modifications and output clean unified git diff patches.
-2. **Real-Time RAG via Tavily Web Search API**:
-   - Queries real-time CVE advisories, breaking change matrices, and library migration docs (e.g., Pydantic v1 to v2, FastAPI lifespan migrations).
-3. **Real-Time Telemetry & Agent Inspector**:
-   - Live Server-Sent Events (SSE) streaming displaying step-by-step agent reasoning, active tier gauges, stopwatch latency, and token velocity ($t/s$).
-4. **Hero Scenario: Pydantic v2 Deprecation Crash**:
-   - 1-Click test pre-fills the notorious Pydantic v2 migration crash (`@validator` removed, `BaseSettings` split, `.dict()` deprecated).
-5. **Zero-Config Developer & Offline Fallback**:
-   - If `NEBIUS_API_KEY` is not set or equals `"mock_dev_key"`, the backend executes an authentic simulated streaming triage engine so judges and developers can clone and evaluate the system instantly offline without API errors.
+
+1. **Real-Time Web Grounding via Tavily Search API**:
+   - Queries live CVE advisories, breaking-change matrices, and official library migration docs (e.g., Pydantic v1 to v2, FastAPI lifespan migrations) to ground troubleshooting context.
+2. **Real-Time Telemetry & Agent Inspector HUD**:
+   - Live Server-Sent Events (SSE) streaming displaying step-by-step agent reasoning, active tier badges, stopwatch latency, and token velocity ($t/s$).
+3. **Hero Scenario: Pydantic v2 Deprecation Crash**:
+   - 1-Click test pre-fills the Pydantic v2 migration crash (`@validator` removed, `BaseSettings` split, `.dict()` deprecated) to demonstrate the full end-to-end streaming workflow and unified diff viewer.
+
 
 ---
 
 ## 🏗️ Architecture & Remediation Flow
 
-```
+```text
 +-----------------------------------------------------------------------------------+
 |                                  PROJECT X UI                                     |
-|  - Error Log / Stack Trace Input      - Unified Git Diff Viewer (+ / -)          |
-|  - Vulnerable Code Editor             - Agent Inspector HUD & Telemetry Stopwatch|
+|  - Error Log / Stack Trace Input      - Unified Git Diff Viewer (+ / -)           |
+|  - Vulnerable Code Editor             - Agent Inspector HUD & Telemetry Stopwatch |
 +-----------------------------------------------------------------------------------+
                                         │  POST /api/v1/agent/triage
                                         ▼  (Server-Sent Events)
 +───────────────────────────────────────────────────────────────────────────────────+
-|                             FASTAPI BACKEND PIPELINE                             |
+|                             FASTAPI BACKEND PIPELINE                              |
 |                                                                                   |
 |  [1] Telemetry Init ──► Fast-Tier (nvidia/nemotron-mini-4b-instruct)              |
-|                         • AST Frame Isolation & Error Decomposition                |
+|                         • AST Frame Isolation & Error Decomposition               |
+|                         • Live via Nebius BYOK or Deterministic Fallback          |
 |                                                                                   |
-|  [2] Tool Invocation ──► Tavily Web Search RAG                                    |
+|  [2] Tool Invocation ──► Tavily Web Search RAG (Live API)                         |
 |                         • Real-time CVEs & Official Migration Docs Retrieval      |
 |                                                                                   |
 |  [3] Dynamic Switch ──► Complexity Gate > Threshold                               |
@@ -55,11 +65,11 @@ Built on the **Nebius AI Token Factory** platform and powered by **NVIDIA Nemotr
 |                                                                                   |
 |  [4] Patch Synthesis ──► High-Tier (nvidia/Llama-3.1-Nemotron-70B-Instruct)       |
 |                         • Streams Unified Git Diff Patches (+ / -)                |
+|                         • Live via Nebius BYOK or Deterministic Fallback          |
 |                                                                                   |
 |  [5] Persistence ──────► SQLite Database                                          |
-|                         • Stores incident metadata, patches, and telemetry history|
+|                         • Stores incident metadata, patches, and telemetry logs   |
 +───────────────────────────────────────────────────────────────────────────────────+
-```
 
 ---
 
@@ -159,9 +169,6 @@ cp .env.example .env
 | Variable | Default Value | Description |
 | :--- | :--- | :--- |
 | `NEBIUS_BASE_URL` | `https://api.tokenfactory.nebius.com/v1/` | Nebius AI Token Factory OpenAI-compatible endpoint |
-| `NEBIUS_API_KEY` | `mock_dev_key` | Nebius Token Factory API key (uses simulated fallback if mock) |
-| `NEBIUS_FAST_MODEL`| `nvidia/nemotron-mini-4b-instruct` | Fast-tier triage and AST analysis model |
-| `NEBIUS_HIGH_MODEL`| `nvidia/Llama-3.1-Nemotron-70B-Instruct` | High-tier unified diff synthesis model |
 | `TAVILY_API_KEY` | `""` | Tavily Search API key (curated fallback included if omitted) |
 | `BACKEND_PORT` | `8000` | Port for FastAPI backend |
 | `FRONTEND_PORT` | `5173` | Port for React frontend |
@@ -175,7 +182,6 @@ cp .env.example .env
 2. Click **"Load Sample Incident (Pydantic v2 Crash)"**.
 3. Press **"Run Autonomous Triage & Fix"** or press `Ctrl + Enter` (`⌘ + Enter`).
 4. Watch the **Agent Inspector HUD**:
-   - The active model begins on `nvidia/nemotron-mini-4b-instruct`.
    - Fast triage diagnoses `@validator` deprecation, `.dict()` usage, and `BaseSettings`.
    - Tavily search queries official migration documentation.
    - Dynamic escalation activates `nvidia/Llama-3.1-Nemotron-70B-Instruct`.
